@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Kasir Galon</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#007bff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.box{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    width:320px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+
+button{
+    background:green;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0a8a0a;
+}
+
+#pesan{
+    margin-top:15px;
+    text-align:center;
+    font-weight:bold;
+    color:red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>🔐 Login</h2>
+
+    <select id="level">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Masuk</button>
+
+    <p id="pesan"></p>
+</div>
+
+<script>
+function login(){
+
+    let level = document.getElementById("level").value;
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value.trim();
+    let pesan = document.getElementById("pesan");
+
+    // ADMIN
+    if(level === "admin" && user === "admin" && pass === "12345"){
+
+        localStorage.setItem("login","true");
+        localStorage.setItem("role","admin");
+        localStorage.setItem("namaUser","Administrator");
+
+        window.location.href = "index.html";
+    }
+
+    // USER
+    else if(level === "user" && user !== "" && pass !== ""){
+
+        localStorage.setItem("login","true");
+        localStorage.setItem("role","user");
+        localStorage.setItem("namaUser",user);
+
+        window.location.href = "index.html";
+    }
+
+    // GAGAL
+    else{
+        pesan.innerHTML = "Username / Password salah";
+    }
+}
+</script>
+
+</body>
+</html>

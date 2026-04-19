@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Galon</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f6f9;
+}
+
+header{
+  background:#007bff;
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.container{
+  padding:20px;
+}
+
+.produk-list{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  width:160px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card img{
+  width:100px;
+  height:100px;
+  object-fit:cover;
+}
+
+.card button{
+  margin-top:10px;
+  padding:8px;
+  width:100%;
+  background:green;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+  background:white;
+}
+
+th,td{
+  padding:10px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+
+.total-box{
+  margin-top:20px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.btn-bayar{
+  margin-top:10px;
+  padding:10px;
+  background:orange;
+  border:none;
+  color:white;
+  width:100%;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  box-sizing:border-box;
+}
+
+button{
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+// CEK LOGIN
+if(localStorage.getItem("login") !== "true"){
+  window.location.href="login.html";
+}
+</script>
+
+<header>
+  <h2>💧 Kasir Galon</h2>
+  <div>
+    <span id="infoUser"></span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+<h3>Produk</h3>
+<div class="produk-list" id="produkList"></div>
+
+<h3>Keranjang</h3>
+
+<table>
+<thead>
+<tr>
+<th>Produk</th>
+<th>Harga</th>
+<th>Jumlah</th>
+<th>Subtotal</th>
+</tr>
+</thead>
+<tbody id="listBelanja"></tbody>
+</table>
+
+<div class="total-box">
+Total: Rp <span id="total">0</span>
+</div>
+
+<input type="text" id="namaPembeli" placeholder="Nama Pembeli">
+
+<select id="metodeBayar">
+<option value="Cash">Cash</option>
+<option value="Transfer">Transfer</option>
+<option value="QRIS">QRIS</option>
+</select>
+
+<button class="btn-bayar" onclick="bayar()">Bayar</button>
+
+<div id="boxRiwayat">
+<h3>Riwayat Transaksi</h3>
+
+<table>
+<thead>
+<tr>
+<th>Nama</th>
+<th>Metode</th>
+<th>Total</th>
+<th>Waktu</th>
+</tr>
+</thead>
+<tbody id="riwayatList"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+// ================= DATA =================
+let produk = [
+ {nama:"Air Galon",harga:5000,gambar:"galon.jpg"},
+ {nama:"Aqua Galon",harga:20000,gambar:"aqua.jpg"},
+ {nama:"Le Minerale",harga:15000,gambar:"leminerale.jpg"},
+ {nama:"Vit",harga:35000,gambar:"vit.jpg"},
+ {nama:"Tripanca Gelas",harga:25000,gambar:"tripanca.jpg"}
+];
+
+let total = 0;
+let role = localStorage.getItem("role");
+let namaUser = localStorage.getItem("namaUser");
+
+// ================= LOAD =================
+window.onload = function(){
+
+ document.getElementById("infoUser").innerHTML =
+ "👤 " + namaUser + " (" + role + ") ";
+
+ tampilkanProduk();
+
+ if(role === "admin"){
+   tampilkanRiwayat();
+ }else{
+   document.getElementById("boxRiwayat").style.display="none";
+ }
+
+ let data = JSON.parse(localStorage.getItem("transaksi")) || [];
+
+ data.forEach(item=>{
+   tambahKeTabel(item.nama,item.harga,item.jumlah);
+ });
+}
+
+// ================= PRODUK =================
+function tampilkanProduk(){
+
+ let html = "";
+
+ produk.forEach(p=>{
+
+ html += `
+ <div class="card">
+   <img src="${p.gambar}">
+   <h4>${p.nama}</h4>
+   <p>Rp ${p.harga}</p>
+   <button onclick="tambahBarang('${p.nama}',${p.harga})">+ Tambah</button>
+ </div>
+ `;
+ });
+
+ document.getElementById("produkList").innerHTML = html;
+}
+
+// ================= TAMBAH =================
+function tambahBarang(nama,harga){
+
+ let jumlah = 1;
+
+ tambahKeTabel(nama,harga,jumlah);
+
+ let data = JSON.parse(localStorage.getItem("transaksi")) || [];
+ data.push({nama,harga,jumlah});
+
+ localStorage.setItem("transaksi",JSON.stringify(data));
+}
+
+// ================= TABEL =================
+function tambahKeTabel(nama,harga,jumlah){
+
+ let subtotal = harga * jumlah;
+ total += subtotal;
+
+ let row = `
+ <tr>
+   <td>${nama}</td>
+   <td>${harga}</td>
+   <td>${jumlah}</td>
+   <td>${subtotal}</td>
+ </tr>
+ `;
+
+ document.getElementById("listBelanja").innerHTML += row;
+ document.getElementById("total").innerText = total;
+}
+
+// ================= BAYAR =================
+function bayar(){
+
+ let nama = document.getElementById("namaPembeli").value.trim();
+ let metode = document.getElementById("metodeBayar").value;
+
+ if(nama === ""){
+   alert("Isi nama pembeli dulu!");
+   return;
+ }
+
+ if(total <= 0){
+   alert("Keranjang masih kosong!");
+   return;
+ }
+
+ let transaksi = {
+   nama:nama,
+   metode:metode,
+   total:total,
+   waktu:new Date().toLocaleString()
+ };
+
+ let data = JSON.parse(localStorage.getItem("riwayat")) || [];
+ data.push(transaksi);
+ localStorage.setItem("riwayat",JSON.stringify(data));
+
+ // USER hanya lihat struk
+ if(role === "user"){
+   alert(
+   "===== STRUK PEMBELIAN =====\n" +
+   "Nama : " + nama + "\n" +
+   "Metode : " + metode + "\n" +
+   "Total : Rp " + total + "\n" +
+   "Terima kasih"
+   );
+ }else{
+   alert("Transaksi berhasil disimpan");
+ }
+
+ localStorage.removeItem("transaksi");
+ location.reload();
+}
+
+// ================= RIWAYAT =================
+function tampilkanRiwayat(){
+
+ let data = JSON.parse(localStorage.getItem("riwayat")) || [];
+ let html = "";
+
+ data.forEach(r=>{
+
+ html += `
+ <tr>
+   <td>${r.nama}</td>
+   <td>${r.metode}</td>
+   <td>${r.total}</td>
+   <td>${r.waktu}</td>
+ </tr>
+ `;
+ });
+
+ document.getElementById("riwayatList").innerHTML = html;
+}
+
+// ================= LOGOUT =================
+function logout(){
+
+ localStorage.removeItem("login");
+ localStorage.removeItem("role");
+ localStorage.removeItem("namaUser");
+
+ window.location.href="login.html";
+}
+
+</script>
+
+</body>
+</html>
